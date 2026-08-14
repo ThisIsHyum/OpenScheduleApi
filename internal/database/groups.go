@@ -2,6 +2,8 @@ package database
 
 import (
 	"context"
+	"database/sql"
+	"time"
 
 	"github.com/ThisIsHyum/OpenScheduleApi/internal/domain"
 
@@ -72,4 +74,17 @@ func (g GroupDb) GetByCollegeID(ctx context.Context, collegeID uint) ([]domain.S
 		return nil, err
 	}
 	return groups, nil
+}
+
+func (c GroupDb) GetLastLessonDate(ctx context.Context, groupID uint) (*time.Time, error) {
+	var date sql.NullTime
+	if err := c.db.WithContext(ctx).
+		Table("lessons").Select("MAX(date)").
+		Where("student_group_id = ?", groupID).Scan(&date).Error; err != nil {
+		return nil, err
+	}
+	if !date.Valid {
+		return nil, nil
+	}
+	return &date.Time, nil
 }

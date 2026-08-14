@@ -31,6 +31,10 @@ type ScheduleResponse struct {
 	Lessons []ScheduleLessonResponse `json:"lessons"`
 }
 
+type DateResponse struct {
+	Date Date `json:"date"`
+}
+
 type Date struct {
 	time.Time
 }

@@ -72,3 +72,14 @@ func (s *StudentGroupService) GetGroup(ctx context.Context, ID uint) (dto.Studen
 	}
 	return group.ToDTO(), nil
 }
+
+func (s *StudentGroupService) GetLastDate(ctx context.Context, ID uint) (*dto.Date, error) {
+	t, err := s.groupRepo.GetLastLessonDate(ctx, ID)
+	if err != nil {
+		return nil, err
+	}
+	if t == nil {
+		return nil, domain.ErrNotFound
+	}
+	return &dto.Date{Time: *t}, nil
+}

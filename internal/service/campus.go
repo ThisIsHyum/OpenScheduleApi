@@ -65,6 +65,17 @@ func (s *CampusService) GetCampusByID(ctx context.Context, ID uint) (dto.CampusR
 	return campus.ToDTO(studentGroups), nil
 }
 
+func (s *CampusService) GetLastDate(ctx context.Context, ID uint) (*dto.Date, error) {
+	t, err := s.campusRepo.GetLastLessonDate(ctx, ID)
+	if err != nil {
+		return nil, err
+	}
+	if t == nil {
+		return nil, domain.ErrNotFound
+	}
+	return &dto.Date{Time: *t}, nil
+}
+
 func toSliceGroupMap(groups []domain.StudentGroup) map[uint][]domain.StudentGroup {
 	result := make(map[uint][]domain.StudentGroup)
 	for _, group := range groups {

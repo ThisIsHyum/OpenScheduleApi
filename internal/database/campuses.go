@@ -2,6 +2,8 @@ package database
 
 import (
 	"context"
+	"database/sql"
+	"time"
 
 	"github.com/ThisIsHyum/OpenScheduleApi/internal/domain"
 	"github.com/ThisIsHyum/OpenScheduleApi/internal/repository"
@@ -51,7 +53,6 @@ func (c CampusDb) GetByCollegeID(ctx context.Context, collegeID uint) ([]domain.
 		return nil, err
 	}
 	return campuses, nil
-
 }
 
 func (c CampusDb) GetByCollegeIDs(ctx context.Context, collegeIDs []uint) ([]domain.Campus, error) {
@@ -62,7 +63,20 @@ func (c CampusDb) GetByCollegeIDs(ctx context.Context, collegeIDs []uint) ([]dom
 		return nil, err
 	}
 	return campuses, nil
+}
 
+func (c CampusDb) GetLastLessonDate(ctx context.Context, campusID uint) (*time.Time, error) {
+	var date sql.NullTime
+	if err := c.db.WithContext(ctx).
+		Table("student_groups AS sg").Select("MAX(l.date)").
+		Joins("JOIN lessons AS l ON l.student_group_id = sg.id").
+		Where("sg.campus_id = ?", campusID).Scan(&date).Error; err != nil {
+		return nil, err
+	}
+	if !date.Valid {
+		return nil, nil
+	}
+	return &date.Time, nil
 }
 
 func (c CampusDb) WithTx(tx repository.Tx) repository.CampusRepo {

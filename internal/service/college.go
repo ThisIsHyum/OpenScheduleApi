@@ -77,6 +77,17 @@ func (s *CollegeService) GetCollege(ctx context.Context, collegeID uint) (dto.Co
 	return college.ToDTO(campuses), nil
 }
 
+func (s *CollegeService) GetLastDate(ctx context.Context, ID uint) (*dto.Date, error) {
+	t, err := s.collegeRepo.GetLastLessonDate(ctx, ID)
+	if err != nil {
+		return nil, err
+	}
+	if t == nil {
+		return nil, domain.ErrNotFound
+	}
+	return &dto.Date{Time: *t}, nil
+}
+
 func toSliceCampusMap(campuses []domain.Campus) map[uint][]domain.Campus {
 	result := make(map[uint][]domain.Campus)
 	for _, campus := range campuses {

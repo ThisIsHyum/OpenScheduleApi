@@ -12,8 +12,9 @@ import (
 )
 
 const (
-	getCampuses = "/colleges/:collegeId/campuses"
-	getCampus   = "/campuses/:id"
+	getCampuses       = "/colleges/:collegeId/campuses"
+	getCampus         = "/campuses/:id"
+	getCampusLastDate = "/campuses/:id/schedules/last"
 )
 
 type CampusHandler struct {
@@ -27,6 +28,7 @@ func NewCampusHandler(app *fiber.App, repos repository.Repos, logger *logrus.Log
 	handler := CampusHandler{service: campusService, logger: logger}
 	app.Get(getCampuses, handler.GetCampuses)
 	app.Get(getCampus, handler.GetCampus)
+	app.Get(getCampusLastDate, handler.GetLastDate)
 }
 
 // @Summary get campuses by college ID
@@ -84,4 +86,30 @@ func (h CampusHandler) GetCampus(ctx fiber.Ctx) error {
 		return dto.NewErrorResponse("internal server error", fiber.StatusInternalServerError).Send(ctx)
 	}
 	return ctx.JSON(campus)
+}
+
+// @Summary get last lesson date
+// @Description get the last lesson date by campus ID
+// @Tags campuses
+// @Produce json
+// @Param id path int true "Campus ID"
+// @Success 200 {object} dto.DateResponse
+// @Failure 400 {object} dto.ErrorResponse
+// @Failure 404 {object} dto.ErrorResponse
+// @Failure 500 {object} dto.ErrorResponse
+// @Router /campuses/{id}/schedules/last [get]
+func (h CampusHandler) GetLastDate(ctx fiber.Ctx) error {
+	c := ctx.Context()
+
+	id := fiber.Params[uint](ctx, "id")
+	if id == 0 {
+		return dto.NewErrorResponse("invalid id", fiber.StatusBadRequest).Send(ctx)
+	}
+	date, err := h.service.GetLastDate(c, id)
+	if errors.Is(err, domain.ErrNotFound) {
+		return dto.NewErrorResponse("date not found", fiber.StatusNotFound).Send(ctx)
+	} else if err != nil {
+		return dto.NewErrorResponse("internal server error", fiber.StatusInternalServerError).Send(ctx)
+	}
+	return ctx.JSON(dto.DateResponse{Date: *date})
 }

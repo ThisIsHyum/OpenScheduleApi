@@ -16,6 +16,8 @@ type CollegeRepo interface {
 	GetAll(ctx context.Context) ([]domain.College, error)
 	GetByGroupID(ctx context.Context, groupID uint) (domain.College, error)
 
+	GetLastLessonDate(ctx context.Context, collegeID uint) (*time.Time, error)
+
 	WithTx(tx Tx) CollegeRepo
 }
 
@@ -32,6 +34,8 @@ type StudentGroupRepo interface {
 	GetByCampusIDAndName(ctx context.Context, campusID uint, name string) ([]domain.StudentGroup, error)
 	GetByCollegeIDAndName(ctx context.Context, collegeID uint, name string) ([]domain.StudentGroup, error)
 	GetByCollegeID(ctx context.Context, collegeID uint) ([]domain.StudentGroup, error)
+
+	GetLastLessonDate(ctx context.Context, groupID uint) (*time.Time, error)
 }
 
 type LessonRepo interface {
@@ -46,6 +50,8 @@ type CampusRepo interface {
 	GetByName(ctx context.Context, collegeId uint, name string) ([]domain.Campus, error)
 	GetByCollegeID(ctx context.Context, collegeID uint) ([]domain.Campus, error)
 	GetByCollegeIDs(ctx context.Context, collegeIDs []uint) ([]domain.Campus, error)
+
+	GetLastLessonDate(ctx context.Context, campusID uint) (*time.Time, error)
 
 	WithTx(tx Tx) CampusRepo
 }
