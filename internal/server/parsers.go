@@ -16,6 +16,7 @@ const (
 	getParser    = "/"
 	updateCalls  = "/calls"
 	addLessons   = "/lessons"
+	addReplaces  = "/replaces"
 	updateGroups = "/groups"
 )
 
@@ -28,7 +29,7 @@ func NewParserHandler(app *fiber.App,
 	repos repository.Repos, logger *logrus.Logger) {
 	parserService := service.NewParserService(
 		repos.CallRepo, repos.StudentGroupRepo,
-		repos.LessonRepo, repos.CampusRepo, repos.CollegeRepo)
+		repos.LessonRepo, repos.ReplaceRepo, repos.CampusRepo, repos.CollegeRepo)
 
 	handler := ParserHandler{logger: logger, service: parserService}
 	mh := MiddlewareHandler{parserService: parserService, logger: logger}
@@ -36,6 +37,7 @@ func NewParserHandler(app *fiber.App,
 		Get(getParser, handler.GetParser).
 		Post(updateCalls, handler.UpdateCalls).
 		Post(addLessons, handler.AddLessons).
+		Post(addReplaces, handler.AddReplaces).
 		Post(updateGroups, handler.UpdateGroups)
 }
 
@@ -133,6 +135,50 @@ func (h ParserHandler) AddLessons(ctx fiber.Ctx) error {
 
 	if err := h.service.AddLessons(c, domainLessons); err != nil {
 		h.logger.WithError(err).Error("unable to add lessons")
+		return dto.NewErrorResponse("internal server error", fiber.StatusInternalServerError).Send(ctx)
+	}
+	return ctx.SendStatus(fiber.StatusNoContent)
+}
+
+// @Summary add replaces to parser college
+// @Description add replaces to parser college
+// @Tags parser
+// @Security ParserBearerAuth
+// @Accept json
+// @Produce json
+// @Param replaces body []dto.Replace true "Replacements"
+// @Success 204
+// @Failure 400 {object} dto.ErrorResponse
+// @Failure 401 {object} dto.ErrorResponse
+// @Failure 500 {object} dto.ErrorResponse
+// @Router /parser/replaces [post]
+func (h ParserHandler) AddReplaces(ctx fiber.Ctx) error {
+	c := ctx.Context()
+
+	var replaces []dto.Replace
+	if err := ctx.Bind().Body(&replaces); err != nil {
+		return dto.NewErrorResponse("invalid request body", fiber.StatusBadRequest).Send(ctx)
+	}
+
+	if len(replaces) == 0 {
+		return dto.NewErrorResponse("empty replace list", fiber.StatusBadRequest).Send(ctx)
+	}
+
+	domainReplaces := make([]domain.Replace, 0, len(replaces))
+	for _, replace := range replaces {
+		domainReplaces = append(domainReplaces, domain.Replace{
+			ID:             replace.ReplaceID,
+			Title:          replace.Title,
+			Cabinet:        replace.Cabinet,
+			Date:           replace.Date.Time,
+			Teacher:        replace.Teacher,
+			Order:          replace.Order,
+			StudentGroupID: replace.StudentGroupID,
+		})
+	}
+
+	if err := h.service.AddReplaces(c, domainReplaces); err != nil {
+		h.logger.WithError(err).Error("unable to add replaces")
 		return dto.NewErrorResponse("internal server error", fiber.StatusInternalServerError).Send(ctx)
 	}
 	return ctx.SendStatus(fiber.StatusNoContent)
