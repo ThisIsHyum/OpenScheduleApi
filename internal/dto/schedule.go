@@ -16,6 +16,16 @@ type Lesson struct {
 	StudentGroupID uint   `json:"studentGroupID"`
 }
 
+type Replace struct {
+	ReplaceID      uint    `json:"replaceId"`
+	Title          *string `json:"title,omitempty"`
+	Cabinet        *string `json:"cabinet,omitempty"`
+	Teacher        *string `json:"teacher,omitempty"`
+	Date           Date    `json:"date"`
+	Order          uint    `json:"order"`
+	StudentGroupID uint    `json:"studentGroupID"`
+}
+
 type ScheduleLessonResponse struct {
 	Title     string     `json:"title"`
 	Cabinet   string     `json:"cabinet"`
