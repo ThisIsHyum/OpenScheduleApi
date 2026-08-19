@@ -11,6 +11,7 @@ type ParserService struct {
 	callRepo    repository.CallRepo
 	groupRepo   repository.StudentGroupRepo
 	lessonRepo  repository.LessonRepo
+	replaceRepo repository.ReplaceRepo
 	campusRepo  repository.CampusRepo
 	collegeRepo repository.CollegeRepo
 }
@@ -19,6 +20,7 @@ func NewParserService(
 	callRepo repository.CallRepo,
 	groupRepo repository.StudentGroupRepo,
 	lessonRepo repository.LessonRepo,
+	replaceRepo repository.ReplaceRepo,
 	campusRepo repository.CampusRepo,
 	collegeRepo repository.CollegeRepo,
 ) *ParserService {
@@ -26,6 +28,7 @@ func NewParserService(
 		callRepo:    callRepo,
 		groupRepo:   groupRepo,
 		lessonRepo:  lessonRepo,
+		replaceRepo: replaceRepo,
 		campusRepo:  campusRepo,
 		collegeRepo: collegeRepo,
 	}
@@ -59,4 +62,8 @@ func (s *ParserService) UpdateCalls(ctx context.Context, collegeID uint, calls [
 
 func (s *ParserService) AddLessons(ctx context.Context, lessons []domain.Lesson) error {
 	return s.lessonRepo.Add(ctx, lessons)
+}
+
+func (s *ParserService) AddReplaces(ctx context.Context, replaces []domain.Replace) error {
+	return s.replaceRepo.Add(ctx, replaces)
 }
