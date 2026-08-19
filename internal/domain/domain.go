@@ -42,6 +42,14 @@ type Lesson struct {
 	StudentGroupID          uint
 }
 
+type Replace struct {
+	ID                      uint
+	Title, Cabinet, Teacher *string
+	Date                    time.Time
+	Order                   uint
+	StudentGroupID          uint
+}
+
 func (c College) ToDTO(campuses []Campus) dto.CollegeResponse {
 	campusResponses := make([]dto.CampusResponse, 0, len(campuses))
 	for _, campus := range campuses {
