@@ -51,6 +51,12 @@ type LessonRepo interface {
 	GetForDates(ctx context.Context, groupID uint, start, end time.Time) ([]domain.Lesson, error)
 }
 
+type ReplaceRepo interface {
+	Add(ctx context.Context, replaces []domain.Replace) error
+	GetForDate(ctx context.Context, groupID uint, date time.Time) ([]domain.Replace, error)
+	GetForDates(ctx context.Context, groupID uint, start, end time.Time) ([]domain.Replace, error)
+}
+
 type CallRepo interface {
 	UpsertMany(ctx context.Context, calls []domain.Call) error
 	GetByCollegeID(ctx context.Context, collegeID uint) ([]domain.Call, error)
@@ -69,6 +75,7 @@ type Repos struct {
 	CallRepo         CallRepo
 	StudentGroupRepo StudentGroupRepo
 	LessonRepo       LessonRepo
+	ReplaceRepo      ReplaceRepo
 	CampusRepo       CampusRepo
 	CreateTx         CreateTx
 }
