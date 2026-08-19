@@ -21,9 +21,16 @@ type CollegeRepo interface {
 	WithTx(tx Tx) CollegeRepo
 }
 
-type CallRepo interface {
-	UpsertMany(ctx context.Context, calls []domain.Call) error
-	GetByCollegeID(ctx context.Context, collegeID uint) ([]domain.Call, error)
+type CampusRepo interface {
+	CreateMany(ctx context.Context, campuses []domain.Campus) error
+	GetByID(ctx context.Context, campusID uint) (domain.Campus, error)
+	GetByName(ctx context.Context, collegeId uint, name string) ([]domain.Campus, error)
+	GetByCollegeID(ctx context.Context, collegeID uint) ([]domain.Campus, error)
+	GetByCollegeIDs(ctx context.Context, collegeIDs []uint) ([]domain.Campus, error)
+
+	GetLastLessonDate(ctx context.Context, campusID uint) (*time.Time, error)
+
+	WithTx(tx Tx) CampusRepo
 }
 
 type StudentGroupRepo interface {
@@ -44,16 +51,9 @@ type LessonRepo interface {
 	GetForDates(ctx context.Context, groupID uint, start, end time.Time) ([]domain.Lesson, error)
 }
 
-type CampusRepo interface {
-	CreateMany(ctx context.Context, campuses []domain.Campus) error
-	GetByID(ctx context.Context, campusID uint) (domain.Campus, error)
-	GetByName(ctx context.Context, collegeId uint, name string) ([]domain.Campus, error)
-	GetByCollegeID(ctx context.Context, collegeID uint) ([]domain.Campus, error)
-	GetByCollegeIDs(ctx context.Context, collegeIDs []uint) ([]domain.Campus, error)
-
-	GetLastLessonDate(ctx context.Context, campusID uint) (*time.Time, error)
-
-	WithTx(tx Tx) CampusRepo
+type CallRepo interface {
+	UpsertMany(ctx context.Context, calls []domain.Call) error
+	GetByCollegeID(ctx context.Context, collegeID uint) ([]domain.Call, error)
 }
 
 type Tx interface {
