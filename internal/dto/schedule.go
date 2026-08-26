@@ -45,9 +45,7 @@ type DateResponse struct {
 	Date Date `json:"date"`
 }
 
-type Date struct {
-	time.Time
-}
+type Date time.Time
 
 func (d *Date) UnmarshalJSON(data []byte) error {
 	s, err := strconv.Unquote(string(data))
@@ -58,11 +56,12 @@ func (d *Date) UnmarshalJSON(data []byte) error {
 	if err != nil {
 		return err
 	}
-	d.Time = t
+
+	*d = Date(t)
 	return nil
 
 }
 
 func (d Date) MarshalJSON() ([]byte, error) {
-	return json.Marshal(d.Format(time.DateOnly))
+	return json.Marshal(time.Time(d).Format(time.DateOnly))
 }
