@@ -85,7 +85,8 @@ func (s *CollegeService) GetLastDate(ctx context.Context, ID uint) (*dto.Date, e
 	if t == nil {
 		return nil, domain.ErrNotFound
 	}
-	return &dto.Date{Time: *t}, nil
+	date := dto.Date(*t)
+	return &date, nil
 }
 
 func toSliceCampusMap(campuses []domain.Campus) map[uint][]domain.Campus {

@@ -81,5 +81,6 @@ func (s *StudentGroupService) GetLastDate(ctx context.Context, ID uint) (*dto.Da
 	if t == nil {
 		return nil, domain.ErrNotFound
 	}
-	return &dto.Date{Time: *t}, nil
+	date := dto.Date(*t)
+	return &date, nil
 }

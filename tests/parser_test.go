@@ -184,7 +184,8 @@ func TestAddLessonsBad(t *testing.T) {
 
 func TestAddLessons(t *testing.T) {
 	t.Cleanup(truncateAll)
-	testDate := dto.Date{Time: time.Now()}
+
+	testDate := dto.Date(time.Now())
 	app := SetupApp(testDB, t)
 	token, college := createTestCollege(t, app)
 
@@ -224,7 +225,7 @@ func TestAddLessons(t *testing.T) {
 	assert.Nil(t, err)
 	assert.Equal(t, fiber.StatusNoContent, resp.StatusCode)
 
-	req = GetReq(fmt.Sprintf("/groups/%d/schedules?date=%s", group.ID, testDate.Format("02-01-2006")))
+	req = GetReq(fmt.Sprintf("/groups/%d/schedules?date=%s", group.ID, time.Time(testDate).Format("02-01-2006")))
 	resp, err = app.Test(req)
 	assert.Nil(t, err)
 	assert.Equal(t, fiber.StatusOK, resp.StatusCode)
