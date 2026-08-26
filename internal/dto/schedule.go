@@ -18,9 +18,9 @@ type Lesson struct {
 
 type Replace struct {
 	ReplaceID      uint    `json:"replaceId"`
-	Title          *string `json:"title,omitempty"`
-	Cabinet        *string `json:"cabinet,omitempty"`
-	Teacher        *string `json:"teacher,omitempty"`
+	Title          *string `json:"title,omitempty" extensions:"x-nullable"`
+	Cabinet        *string `json:"cabinet,omitempty" extensions:"x-nullable"`
+	Teacher        *string `json:"teacher,omitempty" extensions:"x-nullable"`
 	Date           Date    `json:"date"`
 	Order          uint    `json:"order"`
 	StudentGroupID uint    `json:"studentGroupID"`
