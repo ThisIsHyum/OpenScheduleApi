@@ -240,6 +240,53 @@ const docTemplate = `{
                 }
             }
         },
+        "/campuses/{id}/schedules/last": {
+            "get": {
+                "description": "get the last lesson date by campus ID",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "campuses"
+                ],
+                "summary": "get last lesson date",
+                "parameters": [
+                    {
+                        "type": "integer",
+                        "description": "Campus ID",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/dto.DateResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/dto.ErrorResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/dto.ErrorResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/dto.ErrorResponse"
+                        }
+                    }
+                }
+            }
+        },
         "/colleges": {
             "get": {
                 "description": "get all colleges or a college with specified name",
@@ -436,6 +483,53 @@ const docTemplate = `{
                 }
             }
         },
+        "/colleges/{id}/schedules/last": {
+            "get": {
+                "description": "get the last lesson date by college ID",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "colleges"
+                ],
+                "summary": "get last lesson date",
+                "parameters": [
+                    {
+                        "type": "integer",
+                        "description": "College ID",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/dto.DateResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/dto.ErrorResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/dto.ErrorResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/dto.ErrorResponse"
+                        }
+                    }
+                }
+            }
+        },
         "/groups/{groupId}/schedules": {
             "get": {
                 "description": "get schedules by group ID",
@@ -558,6 +652,53 @@ const docTemplate = `{
                         "description": "OK",
                         "schema": {
                             "$ref": "#/definitions/dto.StudentGroupResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/dto.ErrorResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/dto.ErrorResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/dto.ErrorResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/groups/{id}/schedules/last": {
+            "get": {
+                "description": "get the last lesson date by group ID",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "groups"
+                ],
+                "summary": "get last lesson date",
+                "parameters": [
+                    {
+                        "type": "integer",
+                        "description": "Group ID",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/dto.DateResponse"
                         }
                     },
                     "400": {
@@ -785,6 +926,63 @@ const docTemplate = `{
                     }
                 }
             }
+        },
+        "/parser/replaces": {
+            "post": {
+                "security": [
+                    {
+                        "ParserBearerAuth": []
+                    }
+                ],
+                "description": "add replaces to parser college",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "parser"
+                ],
+                "summary": "add replaces to parser college",
+                "parameters": [
+                    {
+                        "description": "Replacements",
+                        "name": "replaces",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/dto.Replace"
+                            }
+                        }
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "No Content"
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/dto.ErrorResponse"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/dto.ErrorResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/dto.ErrorResponse"
+                        }
+                    }
+                }
+            }
         }
     },
     "definitions": {
@@ -842,10 +1040,10 @@ const docTemplate = `{
                 }
             }
         },
-        "dto.Date": {
+        "dto.DateResponse": {
             "type": "object",
             "properties": {
-                "time.Time": {
+                "date": {
                     "type": "string"
                 }
             }
@@ -876,7 +1074,7 @@ const docTemplate = `{
                     "type": "string"
                 },
                 "date": {
-                    "$ref": "#/definitions/dto.Date"
+                    "type": "string"
                 },
                 "lessonId": {
                     "type": "integer"
@@ -917,6 +1115,35 @@ const docTemplate = `{
                 }
             }
         },
+        "dto.Replace": {
+            "type": "object",
+            "properties": {
+                "cabinet": {
+                    "type": "string",
+                    "x-nullable": true
+                },
+                "date": {
+                    "type": "string"
+                },
+                "order": {
+                    "type": "integer"
+                },
+                "replaceId": {
+                    "type": "integer"
+                },
+                "studentGroupID": {
+                    "type": "integer"
+                },
+                "teacher": {
+                    "type": "string",
+                    "x-nullable": true
+                },
+                "title": {
+                    "type": "string",
+                    "x-nullable": true
+                }
+            }
+        },
         "dto.ScheduleLessonResponse": {
             "type": "object",
             "properties": {
@@ -929,7 +1156,24 @@ const docTemplate = `{
                 "order": {
                     "type": "integer"
                 },
+                "replace": {
+                    "$ref": "#/definitions/dto.ScheduleReplaceResponse"
+                },
                 "startTime": {
+                    "type": "string"
+                },
+                "teacher": {
+                    "type": "string"
+                },
+                "title": {
+                    "type": "string"
+                }
+            }
+        },
+        "dto.ScheduleReplaceResponse": {
+            "type": "object",
+            "properties": {
+                "cabinet": {
                     "type": "string"
                 },
                 "teacher": {
@@ -1023,7 +1267,7 @@ const docTemplate = `{
 
 // SwaggerInfo holds exported Swagger Info so clients can modify it
 var SwaggerInfo = &swag.Spec{
-	Version:          "0.3.1",
+	Version:          "0.3.3",
 	Host:             "",
 	BasePath:         "",
 	Schemes:          []string{},
