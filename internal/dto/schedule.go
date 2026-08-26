@@ -33,6 +33,14 @@ type ScheduleLessonResponse struct {
 	Order     uint       `json:"order"`
 	StartTime HourMinute `json:"startTime"`
 	EndTime   HourMinute `json:"endTime"`
+
+	Replace *ScheduleReplaceResponse `json:"replace,omitempty"`
+}
+
+type ScheduleReplaceResponse struct {
+	Title   *string `json:"title,omitempty"`
+	Cabinet *string `json:"cabinet,omitempty"`
+	Teacher *string `json:"teacher,omitempty"`
 }
 
 type ScheduleResponse struct {
