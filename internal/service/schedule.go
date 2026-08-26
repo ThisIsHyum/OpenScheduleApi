@@ -13,6 +13,7 @@ import (
 
 type ScheduleService struct {
 	lessonRepo  repository.LessonRepo
+	replaceRepo repository.ReplaceRepo
 	callRepo    repository.CallRepo
 	groupRepo   repository.StudentGroupRepo
 	collegeRepo repository.CollegeRepo
@@ -21,10 +22,12 @@ type ScheduleService struct {
 func NewScheduleService(
 	groupRepo repository.StudentGroupRepo,
 	lessonRepo repository.LessonRepo,
+	replaceRepo repository.ReplaceRepo,
 	callRepo repository.CallRepo,
 	collegeRepo repository.CollegeRepo) *ScheduleService {
 	return &ScheduleService{
 		lessonRepo:  lessonRepo,
+		replaceRepo: replaceRepo,
 		groupRepo:   groupRepo,
 		callRepo:    callRepo,
 		collegeRepo: collegeRepo,
@@ -47,11 +50,15 @@ func (s *ScheduleService) GetScheduleForDate(ctx context.Context, groupID uint, 
 	if err != nil {
 		return dto.ScheduleResponse{}, err
 	}
+	replaces, err := s.replaceRepo.GetForDate(ctx, groupID, date)
+	if err != nil {
+		return dto.ScheduleResponse{}, err
+	}
 	calls, err := s.getCallsByGroup(ctx, groupID)
 	if err != nil {
 		return dto.ScheduleResponse{}, err
 	}
-	schedule := mapper.NewSchedule(lessons, calls)
+	schedule := mapper.NewSchedule(lessons, replaces, calls, groupID, date)
 	return schedule, nil
 }
 
@@ -60,11 +67,15 @@ func (s *ScheduleService) GetSchedulesForDates(ctx context.Context, groupID uint
 	if err != nil {
 		return nil, err
 	}
+	replaces, err := s.replaceRepo.GetForDates(ctx, groupID, startDate, endDate)
+	if err != nil {
+		return nil, err
+	}
 	calls, err := s.getCallsByGroup(ctx, groupID)
 	if err != nil {
 		return nil, err
 	}
-	return mapper.NewSchedules(lessons, calls), nil
+	return mapper.NewSchedules(lessons, replaces, calls, groupID), nil
 }
 
 func (s *ScheduleService) GetScheduleByWeekday(ctx context.Context, groupID uint, weekday, week string) (dto.ScheduleResponse, error) {

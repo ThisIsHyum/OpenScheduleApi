@@ -24,7 +24,7 @@ func NewScheduleHandler(app *fiber.App,
 	logger *logrus.Logger) {
 	handler := ScheduleHandler{
 		scheduleService: service.NewScheduleService(
-			repos.StudentGroupRepo, repos.LessonRepo, repos.CallRepo, repos.CollegeRepo),
+			repos.StudentGroupRepo, repos.LessonRepo, repos.ReplaceRepo, repos.CallRepo, repos.CollegeRepo),
 		logger: logger}
 	app.Get(schedules, handler.GetSchedules)
 }
