@@ -5,6 +5,7 @@ import (
 	"time"
 
 	"github.com/ThisIsHyum/OpenScheduleApi/internal/domain"
+	"github.com/ThisIsHyum/OpenScheduleApi/internal/filters"
 )
 
 type CollegeRepo interface {
@@ -47,14 +48,16 @@ type StudentGroupRepo interface {
 
 type LessonRepo interface {
 	Add(ctx context.Context, lessons []domain.Lesson) error
-	GetForDate(ctx context.Context, groupID uint, date time.Time) ([]domain.Lesson, error)
-	GetForDates(ctx context.Context, groupID uint, start, end time.Time) ([]domain.Lesson, error)
 }
 
 type ReplaceRepo interface {
 	Add(ctx context.Context, replaces []domain.Replace) error
-	GetForDate(ctx context.Context, groupID uint, date time.Time) ([]domain.Replace, error)
-	GetForDates(ctx context.Context, groupID uint, start, end time.Time) ([]domain.Replace, error)
+}
+
+type ScheduleRepo interface {
+	GetByCollegeID(ctx context.Context, collegeID uint, filter filters.ScheduleFilter) ([]domain.Lesson, []domain.Replace, error)
+	GetByCampusID(ctx context.Context, campusID uint, filter filters.ScheduleFilter) ([]domain.Lesson, []domain.Replace, error)
+	GetByGroupID(ctx context.Context, groupID uint, filter filters.ScheduleFilter) ([]domain.Lesson, []domain.Replace, error)
 }
 
 type CallRepo interface {
@@ -77,5 +80,6 @@ type Repos struct {
 	LessonRepo       LessonRepo
 	ReplaceRepo      ReplaceRepo
 	CampusRepo       CampusRepo
+	ScheduleRepo     ScheduleRepo
 	CreateTx         CreateTx
 }

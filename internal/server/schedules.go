@@ -2,17 +2,21 @@ package server
 
 import (
 	"errors"
-	"time"
 
 	"github.com/ThisIsHyum/OpenScheduleApi/internal/domain"
 	"github.com/ThisIsHyum/OpenScheduleApi/internal/dto"
+	"github.com/ThisIsHyum/OpenScheduleApi/internal/filters"
 	"github.com/ThisIsHyum/OpenScheduleApi/internal/repository"
 	"github.com/ThisIsHyum/OpenScheduleApi/internal/service"
 	"github.com/gofiber/fiber/v3"
 	"github.com/sirupsen/logrus"
 )
 
-const schedules = "/groups/:groupId/schedules"
+const (
+	schedulesByCollegeID = "/colleges/:collegeId/schedules"
+	schedulesByCampusID  = "/campuses/:campusId/schedules"
+	schedulesByGroupID   = "/groups/:groupId/schedules"
+)
 
 type ScheduleHandler struct {
 	scheduleService *service.ScheduleService
@@ -24,95 +28,140 @@ func NewScheduleHandler(app *fiber.App,
 	logger *logrus.Logger) {
 	handler := ScheduleHandler{
 		scheduleService: service.NewScheduleService(
-			repos.StudentGroupRepo, repos.LessonRepo, repos.ReplaceRepo, repos.CallRepo, repos.CollegeRepo),
+			repos.ScheduleRepo, repos.CallRepo, repos.CollegeRepo,
+			repos.CampusRepo),
 		logger: logger}
-	app.Get(schedules, handler.GetSchedules)
+	app.Get(schedulesByCollegeID, handler.GetSchedulesByCollegeID)
+	app.Get(schedulesByCampusID, handler.GetSchedulesByCampusID)
+	app.Get(schedulesByGroupID, handler.GetSchedulesByGroupID)
 }
 
-// @Summary get schedules
+// @Summary get schedules by college ID
+// @Description get schedules by college ID
+// @Tags schedules
+// @Produce json
+// @Param collegeId path  int    true  "College ID"
+// @Param date query string false "Specific date (yyyy-mm-dd)"
+// @Param week query string false "Week of schedules" Enums(previous,current,next)
+// @Param weekday query string false "Weekday of schedules" Enums(Sunday,Monday,Tuesday,Wednesday,Thursday,Friday,Saturday)
+// @Param day query string false "Relative day" Enums(today,tomorrow)
+// @Param title query string false "like title of lessons"
+// @Param teacher query string false "like teacher of lessons"
+// @Param cabinet query string false "like cabinet of lessons"
+// @Success 200 {array}  dto.ScheduleResponse
+// @Failure 400 {object} dto.ErrorResponse
+// @Failure 404 {object} dto.ErrorResponse
+// @Failure 500 {object} dto.ErrorResponse
+// @Router /colleges/{collegeId}/schedules [get]
+func (h ScheduleHandler) GetSchedulesByCollegeID(ctx fiber.Ctx) error {
+	filter, err := h.getFilter(ctx)
+	if err != nil {
+		return dto.NewErrorResponse(err.Error(), fiber.StatusBadRequest).Send(ctx)
+	}
+
+	id := fiber.Params[uint](ctx, "collegeId")
+	if id == 0 {
+		return dto.NewErrorResponse("invalid collegeId", fiber.StatusBadRequest).Send(ctx)
+	}
+
+	schedules, err := h.scheduleService.GetSchedulesByCollegeID(ctx, id, filter)
+	if errors.Is(err, domain.ErrNotFound) {
+		return dto.NewErrorResponse("college not found", fiber.StatusNotFound).Send(ctx)
+	}
+	if err != nil {
+		h.logger.WithError(err).Error("failed to get schedules")
+		return dto.NewErrorResponse("internal server error", fiber.StatusInternalServerError).Send(ctx)
+	}
+	return ctx.JSON(schedules)
+}
+
+// @Summary get schedules by campus ID
+// @Description get schedules by campus ID
+// @Tags schedules
+// @Produce json
+// @Param campusId path  int    true  "Campus ID"
+// @Param date query string false "Specific date (yyyy-mm-dd)"
+// @Param week query string false "Week of schedules" Enums(previous,current,next)
+// @Param weekday query string false "Weekday of schedules" Enums(Sunday,Monday,Tuesday,Wednesday,Thursday,Friday,Saturday)
+// @Param day query string false "Relative day" Enums(today,tomorrow)
+// @Param title query string false "Like title of lessons"
+// @Param teacher query string false "Like teacher of lessons"
+// @Param cabinet query string false "Like cabinet of lessons"
+// @Success 200 {array}  dto.ScheduleResponse
+// @Failure 400 {object} dto.ErrorResponse
+// @Failure 404 {object} dto.ErrorResponse
+// @Failure 500 {object} dto.ErrorResponse
+// @Router /campuses/{campusId}/schedules [get]
+func (h ScheduleHandler) GetSchedulesByCampusID(ctx fiber.Ctx) error {
+	filter, err := h.getFilter(ctx)
+	if err != nil {
+		return dto.NewErrorResponse(err.Error(), fiber.StatusBadRequest).Send(ctx)
+	}
+
+	id := fiber.Params[uint](ctx, "campusId")
+	if id == 0 {
+		return dto.NewErrorResponse("invalid campusId", fiber.StatusBadRequest).Send(ctx)
+	}
+
+	schedules, err := h.scheduleService.GetSchedulesByCampusID(ctx, id, filter)
+	if err == domain.ErrNotFound {
+		return dto.NewErrorResponse("campus not found", fiber.StatusNotFound).Send(ctx)
+	}
+	if err != nil {
+		h.logger.WithError(err).Error("failed to get schedules")
+		return dto.NewErrorResponse("internal server error", fiber.StatusInternalServerError).Send(ctx)
+	}
+	return ctx.JSON(schedules)
+}
+
+// @Summary get schedules by group ID
 // @Description get schedules by group ID
 // @Tags schedules
 // @Produce json
 // @Param groupId path  int    true  "Group ID"
-// @Param date query string false "Specific date (dd-mm-yyyy)"
+// @Param date query string false "Specific date (yyyy-mm-dd)"
 // @Param week query string false "Week of schedules" Enums(previous,current,next)
 // @Param weekday query string false "Weekday of schedules" Enums(Sunday,Monday,Tuesday,Wednesday,Thursday,Friday,Saturday)
 // @Param day query string false "Relative day" Enums(today,tomorrow)
+// @Param title query string false "like title of lessons"
+// @Param teacher query string false "like teacher of lessons"
+// @Param cabinet query string false "like cabinet of lessons"
 // @Success 200 {array}  dto.ScheduleResponse
 // @Failure 400 {object} dto.ErrorResponse
-// @Failure 409 {object} dto.ErrorResponse
 // @Failure 404 {object} dto.ErrorResponse
 // @Failure 500 {object} dto.ErrorResponse
 // @Router /groups/{groupId}/schedules [get]
-func (h ScheduleHandler) GetSchedules(ctx fiber.Ctx) error {
-	dateStr := ctx.Query("date")
-	week := ctx.Query("week")
-	weekday := ctx.Query("weekday")
-	day := ctx.Query("day")
+func (h ScheduleHandler) GetSchedulesByGroupID(ctx fiber.Ctx) error {
+	filter, err := h.getFilter(ctx)
+	if err != nil {
+		return dto.NewErrorResponse(err.Error(), fiber.StatusBadRequest).Send(ctx)
+	}
 
 	id := fiber.Params[uint](ctx, "groupId")
 	if id == 0 {
 		return dto.NewErrorResponse("invalid groupId", fiber.StatusBadRequest).Send(ctx)
 	}
 
-	if dateStr != "" && (week != "" || weekday != "" || day != "") {
-		return dto.NewErrorResponse(
-			"parameter 'date' cannot be combined with 'week', 'weekday' or 'day'",
-			fiber.StatusConflict).Send(ctx)
-	} else if day != "" && (week != "" || weekday != "" || dateStr != "") {
-		return dto.NewErrorResponse(
-			"parameter 'day' cannot be combined with 'week', 'weekday' or date",
-			fiber.StatusConflict).Send(ctx)
+	schedules, err := h.scheduleService.GetSchedulesByGroupID(ctx, id, filter)
+	if errors.Is(err, domain.ErrNotFound) {
+		return dto.NewErrorResponse("group not found", fiber.StatusNotFound).Send(ctx)
 	}
+	if err != nil {
+		h.logger.WithError(err).Error("failed to get schedules")
+		return dto.NewErrorResponse("internal server error", fiber.StatusInternalServerError).Send(ctx)
+	}
+	return ctx.JSON(schedules)
+}
 
-	if day != "" {
-		resp, err := h.scheduleService.GetScheduleByDay(ctx, id, day)
-		if errors.Is(err, domain.ErrInvalidData) {
-			return dto.NewErrorResponse("invalid day (expected 'today' or 'tomorrow')", fiber.StatusBadRequest).Send(ctx)
-		} else if err != nil {
-			return dto.NewErrorResponse("internal server error", fiber.StatusInternalServerError).Send(ctx)
-		}
-		if resp.GroupID == 0 {
-			return ctx.JSON(nil)
-		}
-		return ctx.JSON([]dto.ScheduleResponse{resp})
-	}
+func (h ScheduleHandler) getFilter(ctx fiber.Ctx) (filters.ScheduleFilter, error) {
+	date := ctx.Query("date")
+	week := ctx.Query("week")
+	weekday := ctx.Query("weekday")
+	day := ctx.Query("day")
 
-	if dateStr != "" {
-		date, err := time.Parse("02-01-2006", dateStr) // dd-mm-yyyy format
-		if err != nil {
-			return dto.NewErrorResponse("invalid date format (expected dd-mm-yyyy)", fiber.StatusBadRequest).Send(ctx)
-		}
-		resp, err := h.scheduleService.GetScheduleForDate(ctx, id, date)
-		if err != nil {
-			return dto.NewErrorResponse("internal server error", fiber.StatusInternalServerError).Send(ctx)
-		}
-		if resp.GroupID == 0 {
-			return ctx.JSON(nil)
-		}
-		return ctx.JSON([]dto.ScheduleResponse{resp})
-	}
+	title := ctx.Query("title")
+	teacher := ctx.Query("teacher")
+	cabinet := ctx.Query("cabinet")
 
-	if weekday != "" {
-		resp, err := h.scheduleService.GetScheduleByWeekday(ctx, id, weekday, week)
-		if errors.Is(err, domain.ErrInvalidData) {
-			return dto.NewErrorResponse(err.Error(), fiber.StatusBadRequest).Send(ctx)
-		} else if err != nil {
-			return dto.NewErrorResponse("internal server error", fiber.StatusInternalServerError).Send(ctx)
-		}
-		if resp.GroupID == 0 {
-			return ctx.JSON(nil)
-		}
-		return ctx.JSON([]dto.ScheduleResponse{resp})
-	}
-	if week != "" {
-		resp, err := h.scheduleService.GetSchedulesByWeek(ctx, id, week)
-		if errors.Is(err, domain.ErrInvalidData) {
-			return dto.NewErrorResponse(err.Error(), fiber.StatusBadRequest).Send(ctx)
-		} else if err != nil {
-			return dto.NewErrorResponse("internal server error", fiber.StatusInternalServerError).Send(ctx)
-		}
-		return ctx.JSON(resp)
-	}
-	return dto.NewErrorResponse("no valid parameters provided", fiber.StatusBadRequest).Send(ctx)
+	return filters.NewScheduleFilter(date, week, weekday, day, title, teacher, cabinet)
 }

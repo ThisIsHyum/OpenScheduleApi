@@ -193,6 +193,116 @@ const docTemplate = `{
                 }
             }
         },
+        "/campuses/{campusId}/schedules": {
+            "get": {
+                "description": "get schedules by campus ID",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "schedules"
+                ],
+                "summary": "get schedules by campus ID",
+                "parameters": [
+                    {
+                        "type": "integer",
+                        "description": "Campus ID",
+                        "name": "campusId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "Specific date (yyyy-mm-dd)",
+                        "name": "date",
+                        "in": "query"
+                    },
+                    {
+                        "enum": [
+                            "previous",
+                            "current",
+                            "next"
+                        ],
+                        "type": "string",
+                        "description": "Week of schedules",
+                        "name": "week",
+                        "in": "query"
+                    },
+                    {
+                        "enum": [
+                            "Sunday",
+                            "Monday",
+                            "Tuesday",
+                            "Wednesday",
+                            "Thursday",
+                            "Friday",
+                            "Saturday"
+                        ],
+                        "type": "string",
+                        "description": "Weekday of schedules",
+                        "name": "weekday",
+                        "in": "query"
+                    },
+                    {
+                        "enum": [
+                            "today",
+                            "tomorrow"
+                        ],
+                        "type": "string",
+                        "description": "Relative day",
+                        "name": "day",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "Like title of lessons",
+                        "name": "title",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "Like teacher of lessons",
+                        "name": "teacher",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "Like title of lessons",
+                        "name": "cabinet",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/dto.ScheduleResponse"
+                            }
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/dto.ErrorResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/dto.ErrorResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/dto.ErrorResponse"
+                        }
+                    }
+                }
+            }
+        },
         "/campuses/{id}": {
             "get": {
                 "description": "get a single campus by its ID",
@@ -436,6 +546,116 @@ const docTemplate = `{
                 }
             }
         },
+        "/colleges/{collegeId}/schedules": {
+            "get": {
+                "description": "get schedules by college ID",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "schedules"
+                ],
+                "summary": "get schedules by college ID",
+                "parameters": [
+                    {
+                        "type": "integer",
+                        "description": "College ID",
+                        "name": "collegeId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "Specific date (yyyy-mm-dd)",
+                        "name": "date",
+                        "in": "query"
+                    },
+                    {
+                        "enum": [
+                            "previous",
+                            "current",
+                            "next"
+                        ],
+                        "type": "string",
+                        "description": "Week of schedules",
+                        "name": "week",
+                        "in": "query"
+                    },
+                    {
+                        "enum": [
+                            "Sunday",
+                            "Monday",
+                            "Tuesday",
+                            "Wednesday",
+                            "Thursday",
+                            "Friday",
+                            "Saturday"
+                        ],
+                        "type": "string",
+                        "description": "Weekday of schedules",
+                        "name": "weekday",
+                        "in": "query"
+                    },
+                    {
+                        "enum": [
+                            "today",
+                            "tomorrow"
+                        ],
+                        "type": "string",
+                        "description": "Relative day",
+                        "name": "day",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "like title of lessons",
+                        "name": "title",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "like teacher of lessons",
+                        "name": "teacher",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "like cabinet of lessons",
+                        "name": "cabinet",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/dto.ScheduleResponse"
+                            }
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/dto.ErrorResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/dto.ErrorResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/dto.ErrorResponse"
+                        }
+                    }
+                }
+            }
+        },
         "/colleges/{id}": {
             "get": {
                 "description": "get a single college by its ID",
@@ -539,7 +759,7 @@ const docTemplate = `{
                 "tags": [
                     "schedules"
                 ],
-                "summary": "get schedules",
+                "summary": "get schedules by group ID",
                 "parameters": [
                     {
                         "type": "integer",
@@ -550,7 +770,7 @@ const docTemplate = `{
                     },
                     {
                         "type": "string",
-                        "description": "Specific date (dd-mm-yyyy)",
+                        "description": "Specific date (yyyy-mm-dd)",
                         "name": "date",
                         "in": "query"
                     },
@@ -589,6 +809,24 @@ const docTemplate = `{
                         "description": "Relative day",
                         "name": "day",
                         "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "like title of lessons",
+                        "name": "title",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "like teacher of lessons",
+                        "name": "teacher",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "like cabinet of lessons",
+                        "name": "cabinet",
+                        "in": "query"
                     }
                 ],
                 "responses": {
@@ -609,12 +847,6 @@ const docTemplate = `{
                     },
                     "404": {
                         "description": "Not Found",
-                        "schema": {
-                            "$ref": "#/definitions/dto.ErrorResponse"
-                        }
-                    },
-                    "409": {
-                        "description": "Conflict",
                         "schema": {
                             "$ref": "#/definitions/dto.ErrorResponse"
                         }

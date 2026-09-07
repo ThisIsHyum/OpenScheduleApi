@@ -225,7 +225,7 @@ func TestAddLessons(t *testing.T) {
 	assert.Nil(t, err)
 	assert.Equal(t, fiber.StatusNoContent, resp.StatusCode)
 
-	req = GetReq(fmt.Sprintf("/groups/%d/schedules?date=%s", group.ID, time.Time(testDate).Format("02-01-2006")))
+	req = GetReq(fmt.Sprintf("/groups/%d/schedules?date=%s", group.ID, time.Time(testDate).Format(time.DateOnly)))
 	resp, err = app.Test(req)
 	assert.Nil(t, err)
 	assert.Equal(t, fiber.StatusOK, resp.StatusCode)

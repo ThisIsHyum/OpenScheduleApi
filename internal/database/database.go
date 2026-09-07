@@ -44,6 +44,7 @@ func NewRepos(db *gorm.DB) repository.Repos {
 		LessonRepo:       NewLessonDb(db),
 		ReplaceRepo:      NewReplaceDb(db),
 		CampusRepo:       NewCampusDb(db),
+		ScheduleRepo:     NewScheduleDb(db),
 		CreateTx:         InitCreateTx(db),
 	}
 }
