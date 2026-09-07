@@ -3,6 +3,7 @@ package database
 import (
 	"context"
 	"database/sql"
+	"errors"
 	"time"
 
 	"github.com/ThisIsHyum/OpenScheduleApi/internal/domain"
@@ -26,9 +27,15 @@ func (g GroupDb) UpsertMany(ctx context.Context, groups []domain.StudentGroup) e
 
 func (g GroupDb) GetByID(ctx context.Context, groupID uint) (domain.StudentGroup, error) {
 	var group domain.StudentGroup
-	if err := g.db.WithContext(ctx).First(&group, groupID).Error; err != nil {
+	err := g.db.WithContext(ctx).First(&group, groupID).Error
+
+	if errors.Is(err, gorm.ErrRecordNotFound) {
+		return domain.StudentGroup{}, domain.ErrNotFound
+	}
+	if err != nil {
 		return domain.StudentGroup{}, err
 	}
+
 	return group, nil
 }
 
