@@ -1,0 +1,21 @@
+[package]
+name = "openscheduleapi"
+version = "0.5.0"
+edition = "2021"
+description = "REST API server for managing college schedules (Rust rewrite of ThisIsHyum/OpenScheduleApi, 100% API-compatible)"
+license = "GPL-3.0"
+
+[dependencies]
+axum = "0.8"
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "net", "signal"] }
+sqlx = { version = "0.8", default-features = false, features = ["mysql", "runtime-tokio", "chrono"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+chrono = { version = "0.4", features = ["serde"] }
+base64 = "0.22"
+rand = "0.9"
+dotenvy = "0.15"
+
+[profile.release]
+opt-level = 2
+strip = true

@@ -2,7 +2,7 @@ services:
   api:
     build:
       context: .
-    image: openscheduleapi:latest
+    image: openscheduleapi-rust:latest
     container_name: open_schedule_api
     restart: unless-stopped
     ports:
